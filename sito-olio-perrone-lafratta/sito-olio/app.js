@@ -19,7 +19,7 @@
   // Dati di anteprima: usati SOLO se il database non è ancora collegato.
   if (!LIVE) P = {
     grande: { nome: 'Bottiglia grande', formato: '0,75 L (750 ml)', prezzo: 10, disponibili: 19, ordine: 1 },
-    piccola: { nome: 'Bottiglia piccola', formato: '0,50 L (500 ml)', prezzo: 7,50, disponibili: 3, ordine: 2 }
+    piccola: { nome: 'Bottiglia piccola', formato: '0,50 L (500 ml)', prezzo: 7.50, disponibili: 3, ordine: 2 }
   };
 
   const ids = () => Object.keys(P || {}).sort((a, b) => (P[a].ordine || 0) - (P[b].ordine || 0));
