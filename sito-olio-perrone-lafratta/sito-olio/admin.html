@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Area riservata – Uliveti Perrone Lafratta</title>
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<main class="wrap sec">
+  <h1>Area riservata</h1>
+  <form id="login" novalidate>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="e" id="e" role="alert"></p>
+    <button class="btn btn-p">Accedi</button>
+  </form>
+  <div id="pannello" hidden>
+    <p><button id="esci" class="btn btn-g">Esci</button> <a href="index.html">Vai al sito</a></p>
+    <h2>Prodotti e disponibilità</h2><div id="prod"></div>
+    <h2>Ordini ricevuti</h2><div id="ord"></div>
+  </div>
+</main>
+<script src="config.js"></script>
+<script>
+// Area riservata: accesso con Firebase Auth; i permessi veri sono nelle regole del database.
+(async () => {
+  const F = (window.OLIO_CONFIG || {}).firebase || {}, $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const euro = n => Number(n).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+  if (!F.apiKey || /INSERISCI/.test(F.apiKey)) { $('#e').textContent = 'Prima compila config.js con i dati di Firebase.'; return; }
+  const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [{ initializeApp }, A, D] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-database.js')]);
+  const app = initializeApp(F), auth = A.getAuth(app), db = D.getDatabase(app);
+
+  $('#login').onsubmit = async e => {
+    e.preventDefault(); $('#e').textContent = '';
+    try { await A.signInWithEmailAndPassword(auth, e.target.email.value.trim(), e.target.password.value); }
+    catch (x) { $('#e').textContent = 'Accesso non riuscito: controlla email e password.'; }
+  };
+  $('#esci').onclick = () => A.signOut(auth);
+
+  A.onAuthStateChanged(auth, u => {
+    $('#login').hidden = !!u; $('#pannello').hidden = !u;
+    if (!u) return;
+    D.onValue(D.ref(db, 'prodotti'), s => {
+      if (document.activeElement && document.activeElement.closest('#prod')) return;   // non azzero i campi mentre li modifichi
+      const p = s.val() || {};
+      $('#prod').innerHTML = Object.keys(p).map(id => `<form class="ap" data-id="${esc(id)}">
+        <label>Nome<input name="nome" value="${esc(p[id].nome)}" required></label>
+        <label>Formato<input name="formato" value="${esc(p[id].formato)}" required></label>
+        <label>Prezzo (€)<input name="prezzo" type="number" step="0.01" min="0" value="${esc(p[id].prezzo)}" required></label>
+        <label>Disponibili<input name="disponibili" type="number" step="1" min="0" value="${esc(p[id].disponibili)}" required></label>
+        <div><button class="btn btn-p">Salva</button> <span class="ok" role="status"></span></div></form>`).join('') || '<p>Nessun prodotto: importa database-iniziale.json.</p>';
+    });
+    D.onValue(D.ref(db, 'ordini'), s => {
+      const o = s.val() || {}, k = Object.keys(o).sort((a, b) => (o[b].creato || 0) - (o[a].creato || 0));
+      $('#ord').innerHTML = k.map(id => { const x = o[id]; return `<article class="oi"><b>Ordine ${esc(x.codice)}</b>, ${esc(new Date(x.creato).toLocaleString('it-IT'))}<br>${esc(x.nome)}, ${esc(x.telefono)}, ${esc(x.email)}${x.indirizzo ? '<br>' + esc(x.indirizzo) : ''}
+        <ul>${(x.righe || []).map(r => `<li>${esc(r.qta)} × ${esc(r.nome)} (${esc(r.formato)})</li>`).join('')}</ul>
+        <b>Totale ${euro(x.totale)}</b>${typeof x.spedizione === 'number' ? '' : ' (spedizione da concordare)'}</article>`; }).join('') || '<p>Nessun ordine.</p>';
+    }, () => { $('#ord').textContent = 'Non hai i permessi per leggere gli ordini: controlla le regole del database e l’UID amministratore.'; });
+  });
+
+  $('#prod').onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target, ok = f.querySelector('.ok');
+    try {
+      await D.update(D.ref(db, 'prodotti/' + f.dataset.id), { nome: f.nome.value.trim(), formato: f.formato.value.trim(), prezzo: Number(f.prezzo.value), disponibili: Math.max(0, parseInt(f.disponibili.value, 10) || 0) });
+      ok.textContent = 'Salvato ✓';
+    } catch (x) { ok.textContent = 'Non salvato: permessi insufficienti.'; }
+  };
+})();
+</script>
+</body>
+</html>
