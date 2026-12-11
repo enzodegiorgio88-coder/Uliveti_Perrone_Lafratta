@@ -1,0 +1,24 @@
+SITO OLIO - PERRONE E LAFRATTA - CAMPAGNA OLEARIA 2026
+
+FILE
+- index.html, stile.css, app.js : il negozio (home, negozio, carrello, ordine)
+- admin.html : area riservata (nome, formato, prezzo, disponibilita, elenco ordini)
+- config.js : l'unico file da compilare
+- database.rules.json, database-iniziale.json : regole e dati di partenza per Firebase
+- img/ : le due foto ridimensionate (per sostituirle usa gli stessi nomi)
+
+MESSA ONLINE (circa 10 minuti)
+1. Firebase: nuovo progetto > Realtime Database (crealo) > Authentication: abilita "Email/password" e crea l'utente amministratore. Copia il suo UID.
+2. Impostazioni progetto > Le tue app > Web: copia la configurazione in config.js.
+3. Realtime Database > menu a tre puntini > Importa JSON > database-iniziale.json (19 bottiglie grandi a 10 euro, 3 piccole a 6 euro).
+4. Realtime Database > Regole: incolla database.rules.json e sostituisci INSERISCI_UID_ADMIN (4 punti) con l'UID del punto 1. Pubblica.
+5. Pubblica la cartella su un hosting con HTTPS (Firebase Hosting va benissimo). Con un dominio tuo aggiungilo in Authentication > Impostazioni > Domini autorizzati.
+6. Area riservata: https://tuosito/admin.html (serve un indirizzo http/https, non il doppio clic sul file).
+
+COME FUNZIONA LA DISPONIBILITA
+Le bottiglie vengono scalate solo alla conferma dell'ordine, con una transazione del database: se due persone confermano insieme l'ultima bottiglia, una sola la ottiene. L'ordine viene mostrato come registrato solo dopo che e stato scritto nel database.
+Limite noto: come in ogni modulo pubblico, chiunque puo inviare un ordine, anche falso. Se succede, correggi il numero dall'area riservata.
+
+PERSONALIZZAZIONI (config.js)
+spedizione (importo o da concordare), pagamentoUrl (link di pagamento sicuro), messaggioOrdine.
+Finche config.js non e compilato il sito si apre in ANTEPRIMA: dati di esempio e ordini disattivati.
