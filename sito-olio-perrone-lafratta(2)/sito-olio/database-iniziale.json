@@ -1,0 +1,6 @@
+{
+  "prodotti": {
+    "grande": { "nome": "Bottiglia grande", "formato": "0,75 L (750 ml)", "prezzo": 10, "disponibili": 19, "ordine": 1 },
+    "piccola": { "nome": "Bottiglia piccola", "formato": "0,50 L (500 ml)", "prezzo": 6, "disponibili": 3, "ordine": 2 }
+  }
+}
